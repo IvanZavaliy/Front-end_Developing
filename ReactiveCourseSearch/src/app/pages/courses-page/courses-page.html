@@ -1,0 +1,61 @@
+<div class="courses-container">
+  <header class="page-header">
+    <h1 class="page-title">
+      <span class="title-icon">📚</span>
+      Course Explorer
+    </h1>
+    <p class="page-subtitle">Discover courses that match your interests</p>
+  </header>
+
+  <div class="search-wrapper">
+    <div class="search-box">
+      <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input
+        id="search-input"
+        type="text"
+        [formControl]="searchControl"
+        placeholder="Search courses by title..."
+        autocomplete="off"
+      />
+      @if (searchControl.value) {
+        <button class="clear-btn" (click)="searchControl.setValue('')" aria-label="Clear search">
+          ✕
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (courses$ | async; as courses) {
+    @if (courses.length > 0) {
+      <div class="courses-grid">
+        @for (course of courses; track course.id) {
+          <article class="course-card" [attr.data-category]="course.category">
+            <div class="card-accent"></div>
+            <div class="card-body">
+              <span class="category-badge">{{ course.category }}</span>
+              <h2 class="course-title">{{ course.title }}</h2>
+              <div class="course-meta">
+                <span class="duration">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  {{ course.duration }}
+                </span>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="no-results">
+        <span class="no-results-icon">🔍</span>
+        <h3>No courses found</h3>
+        <p>Try adjusting your search query</p>
+      </div>
+    }
+  }
+</div>
