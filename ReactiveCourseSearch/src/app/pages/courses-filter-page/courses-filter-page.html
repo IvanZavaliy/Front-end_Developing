@@ -1,0 +1,127 @@
+<div class="filter-container">
+  <nav class="nav-bar">
+    <a routerLink="/" class="nav-link">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      Course Explorer
+    </a>
+    <span class="nav-separator">|</span>
+    <a routerLink="/manager" class="nav-link">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20h9"></path>
+        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+      </svg>
+      Course Manager
+    </a>
+    <span class="nav-separator">|</span>
+    <span class="nav-active">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+      </svg>
+      Course Filter
+    </span>
+  </nav>
+
+  <header class="page-header">
+    <h1 class="page-title">
+      <span class="title-icon">🎯</span>
+      Course Filter
+    </h1>
+    <p class="page-subtitle">Search by title & filter by category — powered by combineLatest</p>
+  </header>
+
+  <!-- ─── Filter Controls ─── -->
+  <div class="filters-row">
+    <div class="search-box">
+      <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input
+        id="filter-search-input"
+        type="text"
+        [formControl]="searchControl"
+        placeholder="Search courses by title..."
+        autocomplete="off"
+      />
+      @if (searchControl.value) {
+        <button class="clear-btn" (click)="searchControl.setValue('')" aria-label="Clear search">
+          ✕
+        </button>
+      }
+    </div>
+
+    <div class="category-select-wrapper">
+      <svg class="select-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+      </svg>
+      <select id="filter-category-select" [formControl]="categoryControl">
+        <option value="">All Categories</option>
+        @for (cat of categories$ | async; track cat) {
+          <option [value]="cat">{{ cat }}</option>
+        }
+      </select>
+      <svg class="chevron-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 12 15 18 9"></polyline>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ─── Active Filters Indicator ─── -->
+  @if (searchControl.value || categoryControl.value) {
+    <div class="active-filters">
+      <span class="active-filters-label">Active filters:</span>
+      @if (searchControl.value) {
+        <span class="filter-chip">
+          <span class="chip-label">Title:</span> "{{ searchControl.value }}"
+          <button class="chip-remove" (click)="searchControl.setValue('')" aria-label="Remove title filter">✕</button>
+        </span>
+      }
+      @if (categoryControl.value) {
+        <span class="filter-chip filter-chip--category">
+          <span class="chip-label">Category:</span> {{ categoryControl.value }}
+          <button class="chip-remove" (click)="categoryControl.setValue('')" aria-label="Remove category filter">✕</button>
+        </span>
+      }
+    </div>
+  }
+
+  <!-- ─── Course List ─── -->
+  @if (filteredCourses$ | async; as courses) {
+    <div class="results-count">
+      <span class="count-number">{{ courses.length }}</span> course{{ courses.length === 1 ? '' : 's' }} found
+    </div>
+
+    @if (courses.length > 0) {
+      <div class="courses-grid">
+        @for (course of courses; track course.id) {
+          <article class="course-card" [attr.data-category]="course.category">
+            <div class="card-accent"></div>
+            <div class="card-body">
+              <span class="category-badge">{{ course.category }}</span>
+              <h2 class="course-title">{{ course.title }}</h2>
+              <div class="course-meta">
+                <span class="duration">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  {{ course.duration }}
+                </span>
+                <span class="course-id">#{{ course.id }}</span>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="no-results">
+        <span class="no-results-icon">🔍</span>
+        <h3>No courses match your filters</h3>
+        <p>Try changing the search query or selecting a different category</p>
+      </div>
+    }
+  }
+</div>
