@@ -1,0 +1,17 @@
+{
+  "name": "typesafe-api-client-generator",
+  "version": "1.0.0",
+  "description": "Type-safe API client generator with compile-time validation",
+  "main": "dist/api-client.js",
+  "types": "dist/api-client.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "demo": "tsc && node dist/demo.js",
+    "type-check": "tsc --noEmit"
+  },
+  "keywords": ["typescript", "api-client", "type-safe", "generics"],
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.4.0"
+  }
+}
